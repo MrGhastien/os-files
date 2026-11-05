@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (deftheme test-light
   :family 'test
   :kind 'color-scheme
@@ -36,21 +37,21 @@
 (custom-theme-set-faces
  'test-light
  ; General ; :background "#f9f5d7"
- '(default ((t (:background "#f9f9ef" :foreground "#3c3836" :weight regular :width expanded :height 109 :family "Iosevka"))))
+ '(default ((t (:background "#fbf1c7" :foreground "#3c3836" :weight regular :width expanded :height 109 :family "Iosevka"))))
  '(variable-pitch ((t (:inherit default :family "Libertinus Sans" :width normal :weight regular :slant normal :height 140))))
  '(fixed-pitch ((t (:inherit default :family "Iosevka" :weight regular))))
  '(error ((t (:foreground "#dd0006" :weight ultrabold :underline nil))))
  '(link ((t (:foreground "RoyalBlue2" :underline t))))
- '(fringe ((t (:background "#f2efe5"))))
- '(line-number ((t (:background "#f2efe5" :foreground "#7c6f64"))))
+ '(fringe ((t (:background "#ebdbb2"))))
+ '(line-number ((t (:background "#ebdbb2" :foreground "#7c6f64"))))
  '(line-number-current-line ((t (:background "#f9f9ec" :foreground "#d65d0e"))))
  '(line-number-major-tick ((t (:inherit (line-number) :foreground "#665c54" :weight bold))))
  '(line-number-minor-tick ((t (:inherit (line-number) :weight bold))))
  ;'(mode-line ((t (:box (:line-width (-1 . 6) :color "#f0ece1") :height 120 :foreground "#3c3836" :background "#f0ece1" :family "Fira Code"))))
- '(mode-line ((t (:height 110 :foreground "#3c3836" :background "#f0ece1" :family "Roboto Mono"))))
+ '(mode-line ((t (:height 110 :foreground "#3c3836" :background "#ebdbb2" :family "Roboto Mono"))))
  '(mode-line-inactive ((t (:inherit mode-line :foreground "#99938c"))))
  '(highlight ((t (:background "#83a598" :foreground "gray10"))))
- '(hl-line ((t (:background "#fffff7" :inherit nil))))
+ '(hl-line ((t (:background "#f9f5d7" :inherit nil))))
  '(minibuffer-prompt ((t (:foreground "#af3a0a" :weight bold :family "Iosevka"))))
  '(region ((t (:background "#a4d6e0" :extend t))))
 

@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (deftheme test-dark
   :family 'test
   :kind 'color-scheme
@@ -57,7 +58,7 @@
  'test-dark
  ; General ; :background "#1d2021" :foreground "#fbf1c0"
  '(default (
-            (((min-colors 256)) . (:background "#282828" :foreground "#ebdbb2" :weight regular :width expanded :height 110 :family "Iosevka"))
+            (((min-colors 256)) . (:background "#282828" :foreground "#ebdbb2" :weight regular :width expanded :height 110 :family "Roboto Mono"))
             (((type tty) (min-colors 8)) . (:background "black" :foreground "white"))
             )
            )

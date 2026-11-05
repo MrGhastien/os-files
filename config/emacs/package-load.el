@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 
 ;;                                 THE PACKAGE                                ;;
 ;; ========================================================================== ;;
@@ -37,6 +38,8 @@
     (evil-want-keybinding nil)
 	:config
 	(evil-mode 1)
+    (evil-define-key 'normal 'global (kbd "C-r") 'query-replace)
+    (evil-define-key 'normal 'global (kbd "C-M-r") 'query-replace-regexp)
 )
 
 (use-package evil-collection
@@ -119,6 +122,7 @@
            )
          eglot-server-programs))
   (add-to-list 'eglot-server-programs '((typst-ts-mode) . ("tinymist")))
+  (add-to-list 'eglot-server-programs '((qml-ts-mode) . ("qmlls6")))
   (add-to-list 'eglot-server-programs
                `((java-ts-mode java-mode) . (
                                              "/home/mrghastien/builds/eclipse-jdtls/org.eclipse.jdt.ls.product/target/repository/bin/jdtls"
@@ -129,12 +133,17 @@
                                              )
                  )
                )
-  :hook ((c-mode c++-mode c-ts-mode css-mode csharp-ts-mode web-mode java-mode js2-mode mhtml-mode rust-mode python-mode LaTeX-mode typst-ts-mode python-ts-mode) . launch-eglot)
+  :hook ((c-mode c++-mode c-ts-mode css-mode csharp-ts-mode web-mode java-mode java-ts-mode js2-mode mhtml-mode rust-mode python-mode LaTeX-mode typst-ts-mode python-ts-mode qml-ts-mode) . launch-eglot)
   ;; (eglot-connect . 'eglot-semtok-on-connected)
   )
 
 (use-package typst-ts-mode
   :mode "\\.typ\\'"
+  )
+
+(use-package qml-ts-mode
+  :vc (:url "https://github.com/xhcoding/qml-ts-mode"
+       :rev :newest)  ; Use the latest commit, rather than the latest release. For latest release, remove ":rev :newest"
   )
 
 (use-package websocket :ensure t)
@@ -154,6 +163,8 @@
   (setf
    (alist-get "\\.c\\'" auto-mode-alist) 'c-ts-mode
    (alist-get "\\.h\\'" auto-mode-alist) 'c-ts-mode
+   (alist-get "\\.java\\'" auto-mode-alist) 'java-ts-mode
+   (alist-get "\\.lua\\'" auto-mode-alist) 'lua-ts-mode
    )
   )
 
@@ -164,7 +175,7 @@
           :map company-active-map
          ("M-j" . company-select-next)
          ("M-k" . company-select-previous)
-         ("<escape>" . company-abort)
+         ;; ("<escape>" . company-abort)
          )
   :config
   (setq company-idle-delay (lambda () (if (company-in-string-or-comment) nil 0)))
@@ -377,7 +388,7 @@
           ("CRASH" . mg/org-crash)
           )
         )
-  (plist-put org-format-latex-options :scale 1.5)
+  (plist-put org-format-latex-options :scale 1.0)
   (add-to-list 'org-latex-packages-alist '("" "tikz" t))
   (setq org-preview-latex-default-process 'imagemagick)
   (setq org-agenda-files '("~/agenda/"))
@@ -439,6 +450,35 @@
           ("C-c n t"   . org-novelist-toggle-automatic-referencing))
   )
 
+(use-package org-roam
+  :ensure t
+  :custom
+  (org-roam-directory "~/notes")
+  (org-roam-capture-templates
+   '(("d" "default" plain
+      "%?"
+      :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
+      :unnarrowed t)
+   ("m" "math" plain
+    "#+setup_file: ~/notes/technical/math_header.org\n\n%?"
+    :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
+    :unnarrowed t)
+   ))
+  :bind (("C-c n l" . org-roam-buffer-toggle)
+         ("C-c n f" . org-roam-node-find)
+         ("C-c n i" . org-roam-node-insert))
+  :config
+  (org-roam-db-autosync-mode)
+  )
+
+(use-package constellation
+  :vc (:url "https://github.com/senkireign/org-constellation"
+            )
+  :custom
+  (constellation-sources "~/notes")
+  :bind
+  ("C-c n c" . constellation)
+  )
 
 ;; ========================================================================== ;;
 ;;                                    Icons                                   ;;

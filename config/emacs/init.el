@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (profiler-start 'cpu)
 (set-language-environment "UTF-8")
 
@@ -27,7 +28,6 @@
 (setq c-basic-offset 4)
 (setq c-ts-mode-indent-offset 4)
 
-
 (setq backup-directory-alist '(("." . "~/emacs-backups")))
 
 (setq lsp-java-completion-overwrite nil)
@@ -47,6 +47,10 @@
 (global-set-key (kbd "M-D") 'compile)
 (global-set-key (kbd "C-M-y") 'load-theme)
 (global-set-key (kbd "C-x F") 'find-file-no-ivy)
+(global-set-key (kbd "C-c g") 'rgrep)
+(global-set-key (kbd "M-o") 'other-window)
+(global-set-key (kbd "M-d") 'ivy-switch-buffer)
+(global-set-key (kbd "C-c g") 'rgrep)
 
 (defun on-display-mode ()
   (display-line-numbers-mode -1)
@@ -57,6 +61,7 @@
                 org-mode-hook
                 org-agenda-mode-hook
                 help-mode-hook
+                constellation-mode-hook
                 ))
   (add-hook mode 'on-display-mode))
 

@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (defgroup foundation-faces nil
   "Base faces for special buffers."
   :group 'faces

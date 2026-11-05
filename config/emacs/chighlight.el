@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (defgroup chl-faces nil
   "Faces for custom c syntax highlighting."
   :group 'faces
