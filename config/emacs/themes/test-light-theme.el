@@ -46,28 +46,34 @@
       (gruvbox-fg "#3c3836")
       (gruvbox-bg1 "#ebdbb2")
       (gruvbox-bg0 "#fbf1c7")
+      (gruvbox-bg2 "#d5c4a1")
+      (gruvbox-bg3 "#bdae93")
+      (gruvbox-bg4 "#a89984")
+      (gruvbox-gray "#928374")
 
       (gruvbox-dark-cyan "#427b58")
+      (gruvbox-dark-purple "#8f3f71")
+      (gruvbox-dark-green "#79740e")
       )
   (custom-theme-set-faces
    'test-light
                                         ; General ; :background "#f9f5d7"
-   `(default ((t (:background ,gruvbox-bg :foreground ,gruvbox-fg :weight regular :width expanded :height 110 :family "Iosevka"))))
-   `(variable-pitch ((t (:inherit default :family "Libertinus Serif" :width normal :weight regular :slant normal :height 150))))
-   `(fixed-pitch ((t (:inherit default :family "Iosevka" :height 130))))
+   `(default ((t (:background ,gruvbox-bg0 :foreground ,gruvbox-fg :weight medium :width expanded :height 115 :family "Iosevka Curly"))))
+   `(variable-pitch ((t (:inherit default :family "Libertinus Serif" :width normal :weight normal :slant normal :height 140))))
+   `(fixed-pitch ((t (:inherit default :family "Iosevka Curly" :height 130))))
    `(error ((t (:foreground "#dd0006" :weight ultrabold :underline nil))))
-   `(link ((t (:foreground "RoyalBlue2" :underline t))))
-   `(fringe ((t (:background ,gruvbox-bg0))))
-   `(line-number ((t (:background ,gruvbox-bg0 :foreground "#7c6f64"))))
+   `(link ((t (:foreground ,gruvbox-dark-green :underline nil))))
+   `(fringe ((t (:background ,gruvbox-bg1))))
+   `(line-number ((t (:background ,gruvbox-bg1 :foreground "#7c6f64"))))
    `(line-number-current-line ((t (:background "#f9f9ec" :foreground ,gruvbox-orange))))
    `(line-number-major-tick ((t (:inherit (line-number) :foreground "#665c54" :weight bold))))
    `(line-number-minor-tick ((t (:inherit (line-number) :weight bold))))
                                         ;`(mode-line ((t (:box (:line-width (-1 . 6) :color "#f0ece1") :height 120 :foreground "#3c3836" :background "#f0ece1" :family "Fira Code"))))
-   `(mode-line ((t (:height 110 :foreground "#3c3836" :background ,gruvbox-bg1 :family "Roboto Mono"))))
+   `(mode-line ((t (:height 110 :foreground "#3c3836" :background ,gruvbox-bg1 :family "Roboto Mono" :width normal))))
    `(mode-line-inactive ((t (:inherit mode-line :foreground "#99938c"))))
-   `(highlight ((t (:background "#83a598" :foreground "gray10"))))
+   `(highlight ((t (:inherit link :foreground unspecified :background ,gruvbox-bg1 :underline t))))
    `(hl-line ((t (:background "#f9f5d7" :inherit nil))))
-   `(minibuffer-prompt ((t (:foreground "#af3a0a" :weight bold :family "Iosevka"))))
+   `(minibuffer-prompt ((t (:foreground "#af3a0a" :weight bold :family "Iosevka Curly"))))
    `(region ((t (:background "#a4d6e0" :extend t))))
 
    `(cml-modeline-default (
@@ -82,17 +88,27 @@
    `(cml-modeline-secondary (
                              (t . (:inherit mode-line
                                             :slant italic
+
                                             :foreground "#99938c"
                                             ))
                              ))
 
-   `(ivy-current-match ((t (:foreground ,gruvbox-orange :underline t))))
+   `(ivy-current-match ((t (:foreground unspecified :underline t :background "#bec037"))))
    `(ivy-org ((t (:inherit default :foreground ,gruvbox-yellow))))
+   `(ivy-highlight-face ((t (:inherit unspecified :foreground unspecified :background ,gruvbox-bg1))))
+   `(ivy-minibuffer-match-highlight ((t (:inherit unspecified :foreground unspecified :background ,gruvbox-bg1))))
+
+   `(ivy-minibuffer-match-face-1 ((t (:foreground ,gruvbox-fg :background "gray90"))))
+   `(ivy-minibuffer-match-face-2 ((t (:foreground ,gruvbox-bg :background ,gruvbox-red))))
+   `(ivy-minibuffer-match-face-3 ((t (:foreground ,gruvbox-fg :background ,gruvbox-cyan))))
+   `(ivy-minibuffer-match-face-4 ((t (:foreground ,gruvbox-fg :background ,gruvbox-purple))))
+
+   `(counsel-active-mode ((t (:slant italic :weight bold))))
 
    `(window-divider ((t (:foreground "#504b48"))))
 
                                         ; Dired
-   `(ff-dired ((t (:inherit fixed-pitch))))
+   `(ff-dired ((t (:inherit fixed-pitch :height 110))))
    `(dired-directory ((t (:inherit default))))
    `(dired-marked ((t (:foreground "#f25c54" :weight bold :inherit ff-dired))))
    `(dired-flagged ((t (:background "#f25c54" :foreground "gray10" :weight ultrabold :inherit ff-dired))))
@@ -116,17 +132,17 @@
    `(font-lock-builtin-face ((t (:foreground "#af3a03"))))
    `(font-lock-preprocessor-face ((t (:foreground ,gruvbox-dark-cyan))))
 
-   `(font-lock-function-name-face ((t (:foreground "#79740e" :weight bold))))
+   `(font-lock-function-name-face ((t (:foreground ,gruvbox-dark-green :weight bold))))
    `(font-lock-keyword-face ((t (:foreground ,gruvbox-red))))
-   `(font-lock-type-face ((t (:foreground "#b57614"))))
+   `(font-lock-type-face ((t (:foreground ,gruvbox-yellow))))
    `(font-lock-variable-name-face ((t (:foreground "#076678"))))
    `(font-lock-variable-use-face ((t (:foreground unspecified))))
    `(font-lock-property-name-face ((t (:inherit font-lock-variable-name-face :slant italic))))
-   `(font-lock-constant-face ((t (:inherit font-lock-variable-name-face :weight semi-bold :foreground "#8f3f71"))))
-   `(font-lock-number-face ((t (:weight regular :foreground "#8f3f71"))))
+   `(font-lock-constant-face ((t (:inherit font-lock-variable-name-face :weight semi-bold :foreground ,gruvbox-dark-purple))))
+   `(font-lock-number-face ((t (:weight regular :foreground ,gruvbox-dark-purple))))
 
-   `(font-lock-string-face ((t (:foreground "#79740e" :slant italic)))) ;8ec07c
-   `(font-lock-comment-face ((t (:foreground "gray50" :width expanded :slant italic))))
+   `(font-lock-string-face ((t (:foreground ,gruvbox-dark-green :slant italic)))) ;8ec07c
+   `(font-lock-comment-face ((t (:foreground ,gruvbox-gray :width expanded :slant italic))))
    `(font-lock-comment-delimiter-face ((t (:inherit font-lock-comment-face :weight bold))))
    `(font-lock-doc-face ((t (:inherit font-lock-comment-face :slant normal))))
 
@@ -136,10 +152,9 @@
    `(font-lock-delimiter-face ((t (:weight normal     :inherit font-lock-misc-punctuation-face))))
    `(font-lock-operator-face ((t (:weight normal      :inherit font-lock-misc-punctuation-face))))
 
-
    `(ccls-sem-member-face ((t (:slant normal :foreground "#076678"))))
    `(ccls-sem-static-face ((t (:weight bold))))
-   `(chl-number-face ((t (:weight normal :foreground "#d3869b"))))
+   `(chl-number-face ((t (:weight normal :foreground ,gruvbox-dark-purple))))
    `(chl-macro-face ((t (:foreground ,gruvbox-purple))))
 
    `(lsp-ui-doc-background ((t (:background "#fffbdc"))))
@@ -201,6 +216,7 @@
    `(org-link ((t (:inherit link :foreground nil :underline nil))))
    `(mg/org-bug ((t (:inherit org-todo :foreground ,gruvbox-purple))))
    `(mg/org-crash ((t (:inherit org-todo :foreground ,gruvbox-red))))
+   `(org-ellipsis ((t (:foreground ,gruvbox-bg3 :height 0.75))))
 
    ;; Tree Sitter
    `(tree-sitter-hl-face:type.builtin ((t (:inherit font-lock-keyword-face))))

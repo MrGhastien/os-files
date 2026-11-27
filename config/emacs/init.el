@@ -1,25 +1,26 @@
 ;; -*- lexical-binding: t; -*-
 (profiler-start 'cpu)
-(set-language-environment "UTF-8")
-
-(setq custom-file "~/.config/emacs/custom.el")
-(setq custom-theme-directory "~/.config/emacs/themes")
-(load "~/.config/emacs/package-load.el")
-(load "~/.config/emacs/foundation-faces.el")
-(load "~/.config/emacs/chighlight.el")
-(load custom-file)
-; (add-to-list 'load-path "~/.config/emacs/manual-packages")
-
+(let ((default-directory user-emacs-directory))
+  (setq custom-file (expand-file-name "custom.el"))
+  (load custom-file)
+  (setq custom-theme-directory (expand-file-name "themes"))
+  (load (expand-file-name "package-load.el"))
+  (load (expand-file-name "foundation-faces.el"))
+  (load (expand-file-name "chighlight.el"))
+					; (add-to-list 'load-path (expand-file-name "/manual-packages"))
+  (setq backup-directory-alist `(("." . ,(expand-file-name "emacs-backups"))))
+  )
 
 ;(setq inhibit-startup-message t)
 (tool-bar-mode -1)
 (menu-bar-mode -1)
 (scroll-bar-mode -1)
 (defalias 'yes-or-no-p 'y-or-n-p)
-(global-hl-line-mode 1)
-(global-display-line-numbers-mode 1)
+;; (global-hl-line-mode 1)
+;; (global-display-line-numbers-mode 1)
 (setq display-line-numbers-grow-only t)
 ;(add-to-list 'default-frame-alist '(alpha-background . 65))
+(add-to-list 'default-frame-alist '(internal-border-width . 0))
 
 (setq-default indent-tabs-mode nil)
 (setq-default tab-width 4)
@@ -27,10 +28,6 @@
 (setq c-ts-mode-indent-style 'k&r)
 (setq c-basic-offset 4)
 (setq c-ts-mode-indent-offset 4)
-
-(setq backup-directory-alist '(("." . "~/emacs-backups")))
-
-(setq lsp-java-completion-overwrite nil)
 
 (setq native-comp-async-report-warnings-errors 'silent)
 
@@ -51,19 +48,18 @@
 (global-set-key (kbd "M-o") 'other-window)
 (global-set-key (kbd "M-d") 'ivy-switch-buffer)
 (global-set-key (kbd "C-c g") 'rgrep)
+(global-set-key (kbd "C-c w") 'whitespace-mode)
+(global-set-key (kbd "C-x b") 'ibuffer)
 
-(defun on-display-mode ()
-  (display-line-numbers-mode -1)
-  (hl-line-mode -1)
+(defun on-prog-mode ()
+  (display-line-numbers-mode 1)
+  (hl-line-mode 1)
   )
 
-(dolist (mode '(treemacs-mode-hook
-                org-mode-hook
-                org-agenda-mode-hook
-                help-mode-hook
-                constellation-mode-hook
+(dolist (mode '(
+                prog-mode-hook
                 ))
-  (add-hook mode 'on-display-mode))
+  (add-hook mode 'on-prog-mode))
 
 (define-skeleton latex-insert-inline-math
   "Inserts \\( \\) to enable math mode in LaTeX."

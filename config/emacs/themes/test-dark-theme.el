@@ -62,21 +62,25 @@
       (gruvbox-cyan "#8ec07c")
       (gruvbox-blue "#83a598")
       (gruvbox-purple "#d3869b")
-      (gruvbox-bg "#282828")
+      (gruvbox-bg "#1d2021")
       (gruvbox-fg "#ebdbb2")
+
+      (gruvbox-bg1 "#3c3836")
+
+      (gruvbox-bg2 "#504945")
       )
   (custom-theme-set-faces
    'test-dark
                                         ; General ; :background "#1d2021" :foreground "#fbf1c0"
    `(default (
-              (((min-colors 256)) . (:background ,gruvbox-bg :foreground ,gruvbox-fg :weight regular :width expanded :height 110 :family "Iosevka"))
+              (((min-colors 256)) . (:background ,gruvbox-bg :foreground ,gruvbox-fg :weight medium :width expanded :height 115 :family "Iosevka Curly"))
               (((type tty) (min-colors 8)) . (:background "black" :foreground "white"))
               )
              )
-   `(variable-pitch ((t (:inherit default :family "Libertinus Serif" :width normal :weight regular :slant normal :height 150))))
-   `(fixed-pitch ((t (:inherit default :family "Iosevka" :height 130))))
+   `(variable-pitch ((t (:inherit default :family "Libertinus Sans" :width normal :weight normal :slant normal :height 140))))
+   `(fixed-pitch ((t (:inherit default :family "Iosevka Curly" :height 130))))
    `(error ((t (:foreground "red" :weight ultrabold :underline nil))))
-   `(link ((t (:foreground "aquamarine" :underline t))))
+   `(link ((t (:foreground ,gruvbox-green :underline nil))))
    `(fringe ((t (:background "#3c3836"))))
    `(line-number ((t (:background "#3a3432" :foreground "#7c6f64"))))
    `(line-number-current-line (
@@ -90,7 +94,7 @@
    `(mode-line-inactive ((t (:inherit mode-line :foreground "#928374"))))
                                         ;`(mode-line-inactive ((t (:inherit mode-line :box ( :line-width (-1 . 6) :color "#333") :foreground "gray30" :background "#282828"))))
    `(highlight (
-                (((min-colors 256)) (:background ,gruvbox-blue :foreground "gray10"))
+                (((min-colors 256)) (:inherit link :foreground unspecified :background ,gruvbox-bg1 :underline t))
                 (((type tty) (min-colors 8)) (:background "blue" :foreground "white"))
                 )
                )
@@ -105,8 +109,11 @@
              (((type tty) (min-colors 8)) (:background "blue" :foreground "white"))
              )
             )
+
    `(ivy-current-match ((t (:background "#65a7e2" :foreground "black" :extend t))))
    `(ivy-org ((t (:inherit default :foreground ,gruvbox-yellow))))
+   `(ivy-highlight-face ((t (:inherit unspecified :foreground unspecified :background ,gruvbox-bg1))))
+   `(ivy-minibuffer-match-highlight ((t (:inherit unspecified :foreground unspecified :background ,gruvbox-bg1))))
 
    `(window-divider ((t (:foreground "#504b48"))))
    `(shadow (
@@ -139,7 +146,7 @@
    `(dired-broken-symlink ((t (:foreground "turquoise" :strike-through t :inherit ff-dired))))
 
                                         ; Treemacs
-   `(ff-treemacs ((t (:family "Iosevka Custom" :weight medium))))
+   `(ff-treemacs ((t (:family "Iosevka Curly" :weight medium))))
    `(treemacs-directory-face ((t (:inherit ff-treemacs))))
    `(treemacs-file-face ((t (:inherit ff-treemacs))))
    `(treemacs-git-ignored-face ((t (:inherit (treemacs-file-face font-lock-comment-face)))))
@@ -158,8 +165,8 @@
                              )
                             )
    `(font-lock-function-name-face (
-                                   (((min-colors 256)) (:foreground ,gruvbox-green :weight bold))
-                                   (((type tty) (min-colors 8)) (:foreground "green" :weight bold))
+                                   (((min-colors 256)) (:foreground ,gruvbox-green :weight ultra-bold))
+                                   (((type tty) (min-colors 8)) (:foreground "green" :weight ultra-bold))
                                    )
                                   )
    `(font-lock-keyword-face ((t (:foreground ,gruvbox-red))))
@@ -253,9 +260,10 @@
    `(org-upcoming-distant-deadline ((t (:inherit org-upcoming-deadline :slant normal :foreground "#3c3836"))))
    `(org-time-grid ((t (:foreground "#7c6f64"))))
    `(org-agenda-current-time ((t (:inherit org-time-grid :weight extrabold))))
-   `(org-link ((t (:foreground "aquamarine" :underline t))))
+   `(org-link ((t (:inherit link))))
    `(mg/org-bug ((t (:inherit org-todo :foreground ,gruvbox-purple))))
    `(mg/org-crash ((t (:inherit org-todo :foreground ,gruvbox-red))))
+   `(org-ellipsis ((t (:foreground ,gruvbox-bg2 :height 0.75))))
 
    ;; Dashboard
    `(dashboard-heading ((t (:inherit variable-pitch :foreground ,gruvbox-orange :weight semi-bold))))

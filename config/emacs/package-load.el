@@ -15,6 +15,14 @@
 	     :ensure t
 	   )
 
+(defun on-ibuffer-mode ()
+  (ibuffer-switch-to-saved-filter-groups "main-config")
+  )
+
+(use-package ibuffer
+  :hook (ibuffer-mode . on-ibuffer-mode)
+  )
+
 
 ;; ========================================================================== ;;
 ;;                                 Keybindings                                ;;
@@ -109,53 +117,12 @@
 
 
   :config
-  (setq eglot-server-programs
-        (cl-substitute-if
-         (cons
-          '(kotlin-mode kotlin-ts-mode)
-          '("kotlin-language-server"))
-         (lambda (server-program)
-           (or (eq (car server-program) 'kotlin-mode)
-               (and
-                (listp (car server-program))
-                (member 'kotlin-mode (car server-program))))
-           )
-         eglot-server-programs))
-  (add-to-list 'eglot-server-programs '((typst-ts-mode) . ("tinymist")))
-  (add-to-list 'eglot-server-programs '((qml-ts-mode) . ("qmlls6")))
   (add-to-list 'eglot-server-programs
-               `((java-ts-mode java-mode) . (
-                                             "/home/mrghastien/builds/eclipse-jdtls/org.eclipse.jdt.ls.product/target/repository/bin/jdtls"
-                                             "-configuration"
-                                             ,(format "%s/.config/emacs/eclipse-jdtls/config" (getenv "HOME"))
-                                             "-data"
-                                             ,(format "%s/.config/emacs/eclipse-jdtls/data" (getenv "HOME"))
-                                             )
-                 )
+               '(c-ts-mode . ("clangd" "--query-driver=/home/bmorino/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-*"))
                )
   :hook ((c-mode c++-mode c-ts-mode css-mode csharp-ts-mode web-mode java-mode java-ts-mode js2-mode mhtml-mode rust-mode python-mode LaTeX-mode typst-ts-mode python-ts-mode qml-ts-mode) . launch-eglot)
   ;; (eglot-connect . 'eglot-semtok-on-connected)
   )
-
-(use-package typst-ts-mode
-  :mode "\\.typ\\'"
-  )
-
-(use-package qml-ts-mode
-  :vc (:url "https://github.com/xhcoding/qml-ts-mode"
-       :rev :newest)  ; Use the latest commit, rather than the latest release. For latest release, remove ":rev :newest"
-  )
-
-(use-package websocket :ensure t)
-(use-package typst-preview
-  :ensure nil
-  :after websocket
-  :after typst-ts-mode
-  :load-path "~/.config/emacs/manual-packages"
-  :custom
-  (typst-preview-invert-colors "never")
-  )
-
 
 (use-package treesit
   :config
@@ -191,17 +158,6 @@
   (company-tooltip-maximum-width 80)
   )
 
-(use-package corfu
-  :ensure t
-  ;; :config
-  ;; (global-corfu-mode 1)
-  :custom
-  (corfu-auto t)
-  (corfu-auto-delay 0)
-  (corfu-on-exact-match nil)
-  (tab-always-indent 'complete)
-  )
-
 (use-package autoinsert
   :config
   (setq auto-insert-query nil)
@@ -217,75 +173,6 @@
 
 #endif /* ! " str " */"))
   )
-
-(use-package yasnippet
-  :defer t
-  )
-
-(use-package emmet-mode
-  :defer t
-  :hook ((mhtml-mode css-mode) . emmet-mode)
-  )
-
-;; ==== Web Developpement ====
-
-(defun on-web-mode ()
-  (yas-minor-mode 1)
-  (emmet-mode 1)
-  )
-
-(use-package web-mode
-  :defer t
-  :config
-  (add-to-list 'auto-mode-alist '("\\.html?\\'" . web-mode))
-  (add-to-list 'auto-mode-alist '("\\.css\\'" . web-mode))
-  (add-to-list 'auto-mode-alist '("\\.js\\'" . web-mode))
-  (add-to-list 'auto-mode-alist '("\\.php\\'" . web-mode))
-  :hook (web-mode . on-web-mode)
-  )
-
-(use-package js2-mode
-  :defer t
-  :config
-  (add-to-list 'auto-mode-alist '("\\.js\\'" . js2-mode))
-  )
-
-;; ==== OCaml ====
-
-(defun on-ocaml-mode ()
-  (merlin-mode)
-  (corfu-mode 1)
-  )
-
-(use-package tuareg
-  :defer t
-  :hook (tuareg-mode . on-ocaml-mode)
-  :hook (caml-mode . tuareg-mode)
-  :config
-  (setq max-lisp-eval-depth 3200)
-  )
-
-(use-package merlin
-  :defer t
-  )
-
-;; ==== Style & UI ====
-
-;; (use-package company-box
-;;   :ensure t
-;;   ; :hook (company-mode . company-box-mode)
-;;   :custom
-;;   (company-box-frame-behavior 'point)
-;;   )
-
-;; (use-package lsp-ui
-;;   :ensure t
-;;   :custom
-;;   (lsp-ui-doc-header t)
-;;   (lsp-ui-doc-position 'at-point)
-;;   (lsp-ui-doc-show-cursor t)
-;;   (lsp-ui-doc-include-signature t)
-;;   )
 
 (use-package ligature
   :defer t
@@ -307,16 +194,6 @@
   :hook ((c-mode c-ts-mode c++-mode c++-ts-mode java-mode python-mode vhdl-mode) . indent-bars-mode)
   )
 
-;; ==== Language server front-ends ====
-
-;; (use-package ccls
-;;   :ensure t
-;;   )
-
-;; (use-package lsp-java
-;;   :ensure t
-;;   )
-
 ;; ========================================================================== ;;
 ;;                                File managers                               ;;
 ;; ========================================================================== ;;
@@ -326,17 +203,6 @@
   :commands (dired dired-jump)
   :custom ((dired-listing-switches "-agho --group-directories-first"))
   )
-
-;; (defun on-treemacs ()
-;;   (setq line-spacing 0)
-;;   )
-
-;; (use-package treemacs
-;;   :ensure t
-;;   :hook (treemacs-mode . on-treemacs)
-;;   )
-
-
 
 ;; ========================================================================== ;;
 ;;                             Navigation & Search                            ;;
@@ -369,15 +235,16 @@
 ;; ========================================================================== ;;
 
 (defun on-org-mode ()
-  (text-scale-increase 1)
+  ;(text-scale-increase 1)
 
   ;; (org-indent-mode 1)
   (variable-pitch-mode 1)
   (visual-line-mode 1)
+
+  (setq-local line-spacing 0.25)
   )
 
 
-;(load-file "~/epita/ing1/lessons/publication.el")
 (use-package org
   :ensure t
   :hook (org-mode . on-org-mode)
@@ -400,7 +267,9 @@
           )
         )
   (setq org-latex-pdf-process '("latexmk -f -pdf -%latex -interaction=nonstopmode -output-directory=%o %f"))
-  ;(epipub-setup)
+
+  :custom
+  (org-list-allow-alphabetical t)
 )
   
 
@@ -413,56 +282,43 @@
 (use-package visual-fill-column
   :ensure t
   :hook (org-mode . org-mode-visual-fill))
-;; specify the justification you want
 
 (use-package org-modern
   :ensure t
   :hook (org-mode . org-modern-mode)
   :hook (org-agenda-finalize . org-modern-agenda)
-  )
+  :config
+  (dolist (face '(window-divider
+                  window-divider-first-pixel
+                  window-divider-last-pixel))
+    (face-spec-reset-face face)
+    (set-face-foreground face (face-attribute 'default :background)))
+  (set-face-background 'fringe (face-attribute 'default :background))
 
-(use-package org-novelist
-  :vc (:url "https://github.com/sympodius/org-novelist.git"
-       :rev :newest)  ; Use the latest commit, rather than the latest release. For latest release, remove ":rev :newest"
-  :custom
-    (org-novelist-author "Bastien Morino")  ; The default author name to use when exporting a story. Each story can also override this setting
-    (org-novelist-author-email "bastien.morino@free.fr")  ; The default author contact email to use when exporting a story. Each story can also override this setting
-    (org-novelist-automatic-referencing-p nil)  ; Set this variable to 't' if you want Org Novelist to always keep note links up to date. This may slow down some systems when operating on complex stories. It defaults to 'nil' when not set
-  :bind (("C-c n n s" . org-novelist-new-story)
-          :map org-novelist-mode-map
-          ("C-c n n c" . org-novelist-new-chapter)
-          ("C-c n d c" . org-novelist-destroy-chapter)
-          ("C-c n r c" . org-novelist-rename-chapter)
-          ("C-c n n a" . org-novelist-new-character)
-          ("C-c n d a" . org-novelist-destroy-character)
-          ("C-c n r a" . org-novelist-rename-character)
-          ("C-c n n p" . org-novelist-new-prop)
-          ("C-c n d p" . org-novelist-destroy-prop)
-          ("C-c n r p" . org-novelist-rename-prop)
-          ("C-c n n l" . org-novelist-new-place)
-          ("C-c n d l" . org-novelist-destroy-place)
-          ("C-c n r l" . org-novelist-rename-place)
-          ("C-c n u"   . org-novelist-update-references)
-          ("C-c n r s" . org-novelist-rename-story)
-          ("C-c n e"   . org-novelist-export-story)
-          ("C-c n l l" . org-novelist-link-to-story)
-          ("C-c n l u" . org-novelist-unlink-from-story)
-          ("C-c n t"   . org-novelist-toggle-automatic-referencing))
+  (setq
+   ;; Edit settings
+   org-auto-align-tags nil
+   org-tags-column 0
+   org-fold-catch-invisible-edits 'show-and-error
+   org-special-ctrl-a/e t
+   org-insert-heading-respect-content t
+
+   ;; Org styling, hide markup etc.
+   org-hide-emphasis-markers t
+   org-pretty-entities t
+   org-agenda-tags-column 0
+   org-ellipsis " ⤵")
   )
 
 (use-package org-roam
   :ensure t
   :custom
-  (org-roam-directory "~/notes")
+  (org-roam-directory "c:/Users/BastienMORINO/Documents/notes")
   (org-roam-capture-templates
    '(("d" "default" plain
       "%?"
       :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
       :unnarrowed t)
-   ("m" "math" plain
-    "#+setup_file: ~/notes/technical/math_header.org\n\n%?"
-    :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
-    :unnarrowed t)
    ))
   :bind (("C-c n l" . org-roam-buffer-toggle)
          ("C-c n f" . org-roam-node-find)
@@ -471,19 +327,9 @@
   (org-roam-db-autosync-mode)
   )
 
-(use-package constellation
-  :vc (:url "https://github.com/senkireign/org-constellation"
-            )
-  :custom
-  (constellation-sources "~/notes")
-  :bind
-  ("C-c n c" . constellation)
-  )
-
 ;; ========================================================================== ;;
 ;;                                    Icons                                   ;;
 ;; ========================================================================== ;;
-  
 
 (use-package svg-lib
   :ensure t)
@@ -497,41 +343,24 @@
 (use-package tex
   :ensure auctex)
 
-(use-package pdf-tools
-  :ensure t)
-
 (use-package dashboard
   :ensure t
   :config
-  (dashboard-setup-startup-hook)
+  ;; (dashboard-setup-startup-hook)
   (setq dashboard-center-content t)
   (setq dashboard-vertically-center-content nil)
   (setq dashboard-icon-type nil)
   (setq dashboard-startup-banner 'logo)
   (setq dashboard-set-navigator t)
   (setq initial-buffer-choice (lambda () (get-buffer-create "*dashboard*")))
-  (setq dashboard-set-heading-icons t)
-  (setq dashboard-set-file-icons t)
+  (setq dashboard-set-heading-icons nil)
+  (setq dashboard-set-file-icons nil)
   ;; (dashboard-modify-heading-icons '((recents   . "file-text")
   ;;                                 (bookmarks . "book")))
   )
 
-;; (use-package pixel-scroll
-;;   :config
-;;   (setq pixel-scroll-precision-interpolate-mice nil)
-;;   (setq pixel-scroll-precision-interpolate-page t)
-;;   (setq pixel-scroll-precision-use-momentum nil)
-;;   (pixel-scroll-precision-mode t)
-;;   )
-
 (setq scroll-conservatively 101)
 (setq scroll-margin 2)
-
-(use-package org-bullets
-  :after org
-  :hook (org-mode . org-bullets-mode)
-  :custom (org-bullets-bullet-list '("◉" "○" "●" "○" "●" "○" "●")))
-
 
 (use-package all-the-icons
   :config
@@ -542,15 +371,13 @@
   (set-fontset-font t 'unicode (font-spec :family "FontAwesome") nil 'prepend)
   (set-fontset-font t 'unicode (font-spec :family "Weather Icons") nil 'prepend)
 
-  (setq org-ellipsis (all-the-icons-material "arrow_drop_down"))
+  ;; (setq org-ellipsis (all-the-icons-material "arrow_drop_down"))
   :ensure t)
 
 
-;; (use-package treemacs-all-the-icons
-;;   :ensure t
-;;   :config
-;;   (treemacs-load-theme "all-the-icons")
-;;   )
+(let ((default-directory user-emacs-directory))
+  (require 'cml (expand-file-name "cml.el"))
+)
 
 (defun on-make-frame ()
   (when (= (length (frames-on-display-list)) 1)
@@ -558,9 +385,7 @@
     (load-theme 'test-dark nil t)
     (load-theme 'test-light nil t)
     (let* (
-	   (home (getenv "HOME"))
-	   (theme_file_path (format "%s/.config/theme_variant" home))
-	   (theme_variant (f-read-text theme_file_path))
+	   (theme_variant "dark")
 	   )
       (enable-theme (intern (format "test-%s" theme_variant)))
       )
@@ -571,5 +396,3 @@
     (add-hook 'after-make-frame-functions (lambda (frame) (with-selected-frame frame (on-make-frame))))
   (on-make-frame)
   )
-
-(require 'cml "~/.config/emacs/cml.el")

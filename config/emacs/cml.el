@@ -1,6 +1,6 @@
 ;;; cml.el --- MrGhastien's Custom Mode Line (CML) -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2024 MrGhastien
+;; Copyright (C) 2026 MrGhastien
 
 ;; Author:  <mrghastien@pc-raclette>
 ;; Keywords: frames, modeline
@@ -25,14 +25,9 @@
 ;;; Code:
 (require 'svg-lib)
 (require 'all-the-icons)
-(require 'cml-faces "~/.config/emacs/cml-faces.el")
-
-(defvar-local cml-major-mode nil)
-(defvar-local cml-major-mode-txt nil)
-(defvar-local cml-evil-mode-str nil)
-(defvar-local cml-evil-mode-fg nil)
-(defvar-local cml-evil-mode-bg nil)
-(defvar-local cml-right-txt "")
+(let ((default-directory user-emacs-directory))
+  (require 'cml-faces (expand-file-name "cml-faces.el"))
+)
 
 (defvar cml-normal-name-color nil)
 (defvar cml-modified-name-color "#de4f32")
@@ -49,6 +44,13 @@
 (defvar cml-visual-mode-fg "#000000")
 (defvar cml-replace-mode-fg "#000000")
 (defvar cml-emacs-mode-fg "#ffffff")
+
+(defvar-local cml-major-mode nil)
+(defvar-local cml-major-mode-txt nil)
+(defvar-local cml-evil-mode-str "NORMAL")
+(defvar-local cml-evil-mode-fg cml-normal-mode-fg)
+(defvar-local cml-evil-mode-bg cml-normal-mode-bg)
+(defvar-local cml-right-txt "")
 
 (defvar cml-selwin nil)
 (defvar-local cml-mode-icon "")
@@ -216,20 +218,10 @@ PROPS is a plist, used by svg-lib to create the icon."
 (defvar cml-modif-icon-inactive nil)
 (defvar cml-ro-icon-inactive nil)
 
-(defvar after-theme-load-hook nil
-  "Hook run when loading a theme."
-  )
-
-
-(defadvice load-theme (after run-after-theme-load-hook activate)
-  "Run the `after-theme-load-hook'."
-  (run-hooks 'after-theme-load-hook)
-  )
-
 ;; We regenerate the icons each time we load a theme (colors might change).
 ;; This is better than using 'propertize' with ':eval' keys, the latter causing incredible amounts of lag.
 
-(defun cml-on-theme-change ()
+(defun cml-on-theme-change (&optional name)
   "Rebuilds all cml icons, mainly to update colors."
   (setq cml-modif-icon
         (cml-propertize-icon "content-save" "material"
@@ -274,9 +266,22 @@ PROPS is a plist, used by svg-lib to create the icon."
                              :scale 0.9
                              )
         )
-  )
 
-(add-hook 'after-theme-load-hook #'cml-on-theme-change)
+  (message "theme=%s, fg=%s, bg=%s" name cml-normal-mode-fg cml-normal-mode-bg)
+
+  (pcase evil-state
+    ('normal (cml-evil-normal))
+    ('visual (cml-evil-visual))
+    ('insert (cml-evil-insert))
+    ('replace (cml-evil-replace))
+    ('emacs (cml-evil-emacs))
+    )
+
+  (message "evil-fg=%s, evil-bg=%s" cml-evil-mode-fg cml-evil-mode-bg)
+  (force-mode-line-update)
+)
+
+(add-hook 'enable-theme-functions #'cml-on-theme-change)
 
 (defun cml-get-buf-icon ()
   (cond
