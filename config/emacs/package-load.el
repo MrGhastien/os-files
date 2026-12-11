@@ -12,8 +12,8 @@
   )
 
 (use-package f
-	     :ensure t
-	   )
+  :ensure t
+  )
 
 
 ;; ========================================================================== ;;
@@ -32,12 +32,12 @@
 :ensure t)
 
 (use-package evil
-	:ensure t
+    :ensure t
     :custom
     (evil-want-integration t)
     (evil-want-keybinding nil)
-	:config
-	(evil-mode 1)
+    :config
+    (evil-mode 1)
     (evil-define-key 'normal 'global (kbd "C-r") 'query-replace)
     (evil-define-key 'normal 'global (kbd "C-M-r") 'query-replace-regexp)
 )
@@ -278,15 +278,6 @@
 ;;   (company-box-frame-behavior 'point)
 ;;   )
 
-;; (use-package lsp-ui
-;;   :ensure t
-;;   :custom
-;;   (lsp-ui-doc-header t)
-;;   (lsp-ui-doc-position 'at-point)
-;;   (lsp-ui-doc-show-cursor t)
-;;   (lsp-ui-doc-include-signature t)
-;;   )
-
 (use-package ligature
   :defer t
   :config
@@ -307,16 +298,6 @@
   :hook ((c-mode c-ts-mode c++-mode c++-ts-mode java-mode python-mode vhdl-mode) . indent-bars-mode)
   )
 
-;; ==== Language server front-ends ====
-
-;; (use-package ccls
-;;   :ensure t
-;;   )
-
-;; (use-package lsp-java
-;;   :ensure t
-;;   )
-
 ;; ========================================================================== ;;
 ;;                                File managers                               ;;
 ;; ========================================================================== ;;
@@ -327,57 +308,52 @@
   :custom ((dired-listing-switches "-agho --group-directories-first"))
   )
 
-;; (defun on-treemacs ()
-;;   (setq line-spacing 0)
-;;   )
-
-;; (use-package treemacs
-;;   :ensure t
-;;   :hook (treemacs-mode . on-treemacs)
-;;   )
-
-
-
 ;; ========================================================================== ;;
 ;;                             Navigation & Search                            ;;
 ;; ========================================================================== ;;
 
 (use-package ivy
-  :ensure t
+  ; :diminish
+  :bind (("C-c C-r" . ivy-resume)
+         ("C-x B" . ivy-switch-buffer-other-window))
   :bind (:map ivy-minibuffer-map
               ("C-j" . ivy-next-line)
               ("C-k" . ivy-previous-line)
               )
-  :config (ivy-mode 1)
- )
-
+  :custom
+  (ivy-count-format "(%d/%d) ")
+  (ivy-use-virtual-buffers t)
+  :config (ivy-mode))
 
 (use-package ivy-rich
-  :ensure t
+  :after ivy
   :config (ivy-rich-mode 1)
   )
 
+
 (use-package counsel
+  :ensure t
+  :after ivy
   :bind (
          ("M-x" . counsel-M-x)
          ("C-x C-f"  . counsel-find-file)
          )
-  :ensure t)
+  :config (counsel-mode)
+  )
 
 ;; ========================================================================== ;;
 ;;                               Org Mode & co.                               ;;
 ;; ========================================================================== ;;
 
 (defun on-org-mode ()
-  (text-scale-increase 1)
+  ;(text-scale-increase 1)
 
-  ;; (org-indent-mode 1)
   (variable-pitch-mode 1)
   (visual-line-mode 1)
+  (setq line-spacing (cons 0.125 0.125))
   )
 
 
-;(load-file "~/epita/ing1/lessons/publication.el")
 (use-package org
   :ensure t
   :hook (org-mode . on-org-mode)
@@ -388,9 +364,9 @@
           ("CRASH" . mg/org-crash)
           )
         )
-  (plist-put org-format-latex-options :scale 1.0)
+  (plist-put org-format-latex-options :scale 2.0)
   (add-to-list 'org-latex-packages-alist '("" "tikz" t))
-  (setq org-preview-latex-default-process 'imagemagick)
+  ;;(setq org-preview-latex-default-process 'imagemagick)
   (setq org-agenda-files '("~/agenda/"))
   (setq org-agenda-block-separator 8411
         org-priority-faces
@@ -400,9 +376,8 @@
           )
         )
   (setq org-latex-pdf-process '("latexmk -f -pdf -%latex -interaction=nonstopmode -output-directory=%o %f"))
-  ;(epipub-setup)
 )
-  
+
 
 (defun org-mode-visual-fill ()
   (setq visual-fill-column-width 120
@@ -417,8 +392,23 @@
 
 (use-package org-modern
   :ensure t
+  :after org
   :hook (org-mode . org-modern-mode)
   :hook (org-agenda-finalize . org-modern-agenda)
+  :config
+  (setq
+   ;; Edit settings
+   org-auto-align-tags nil
+   org-tags-column 0
+   org-catch-invisible-edits 'show-and-error
+   org-special-ctrl-a/e t
+   org-insert-heading-respect-content t
+
+   ;; Org styling, hide markup etc.
+   org-hide-emphasis-markers t
+   org-pretty-entities t
+   org-agenda-tags-column 0
+   )
   )
 
 (use-package org-novelist
@@ -483,7 +473,7 @@
 ;; ========================================================================== ;;
 ;;                                    Icons                                   ;;
 ;; ========================================================================== ;;
-  
+
 
 (use-package svg-lib
   :ensure t)
@@ -516,22 +506,22 @@
   ;;                                 (bookmarks . "book")))
   )
 
-;; (use-package pixel-scroll
-;;   :config
-;;   (setq pixel-scroll-precision-interpolate-mice nil)
-;;   (setq pixel-scroll-precision-interpolate-page t)
-;;   (setq pixel-scroll-precision-use-momentum nil)
-;;   (pixel-scroll-precision-mode t)
-;;   )
+(use-package pixel-scroll
+  :custom
+  (pixel-scroll-precision-interpolate-page t)
+  (pixel-scroll-precision-use-momentum nil)
+  (pixel-scroll-precision-interpolation-factor 1.0)
+  (pixel-scroll-precision-interpolation-between-scroll 0.001)
+  (pixel-scroll-precision-large-scroll-height 30.0)
+  (mouse-wheel-scroll-amount '(2 ((shift) . hscroll) ((meta)) ((control meta) . global-text-scale)
+   ((control) . text-scale)))
+  (mouse-wheel-progressive-speed nil)
+  :config
+  (pixel-scroll-precision-mode t)
+  )
 
 (setq scroll-conservatively 101)
 (setq scroll-margin 2)
-
-(use-package org-bullets
-  :after org
-  :hook (org-mode . org-bullets-mode)
-  :custom (org-bullets-bullet-list '("◉" "○" "●" "○" "●" "○" "●")))
-
 
 (use-package all-the-icons
   :config
@@ -545,23 +535,16 @@
   (setq org-ellipsis (all-the-icons-material "arrow_drop_down"))
   :ensure t)
 
-
-;; (use-package treemacs-all-the-icons
-;;   :ensure t
-;;   :config
-;;   (treemacs-load-theme "all-the-icons")
-;;   )
-
 (defun on-make-frame ()
   (when (= (length (frames-on-display-list)) 1)
     ;; Mode line config
     (load-theme 'test-dark nil t)
     (load-theme 'test-light nil t)
     (let* (
-	   (home (getenv "HOME"))
-	   (theme_file_path (format "%s/.config/theme_variant" home))
-	   (theme_variant (f-read-text theme_file_path))
-	   )
+       (home (getenv "HOME"))
+       (theme_file_path (format "%s/.config/theme_variant" home))
+       (theme_variant (f-read-text theme_file_path))
+       )
       (enable-theme (intern (format "test-%s" theme_variant)))
       )
     )
