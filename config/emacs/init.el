@@ -50,7 +50,9 @@
 (global-set-key (kbd "C-c g") 'rgrep)
 (global-set-key (kbd "M-o") 'other-window)
 (global-set-key (kbd "M-d") 'ivy-switch-buffer)
-(global-set-key (kbd "C-c g") 'rgrep)
+(global-set-key (kbd "C-x b") 'ibuffer)
+(global-set-key (kbd "C-x k") 'kill-current-buffer)
+(global-set-key (kbd "C-x K") 'kill-buffer)
 
 (defun on-display-mode ()
   (display-line-numbers-mode -1)

@@ -1,6 +1,6 @@
 ;;; cml.el --- MrGhastien's Custom Mode Line (CML) -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2024 MrGhastien
+;; Copyright (C) 2026 MrGhastien
 
 ;; Author:  <mrghastien@pc-raclette>
 ;; Keywords: frames, modeline
@@ -25,14 +25,9 @@
 ;;; Code:
 (require 'svg-lib)
 (require 'all-the-icons)
-(require 'cml-faces "~/.config/emacs/cml-faces.el")
-
-(defvar-local cml-major-mode nil)
-(defvar-local cml-major-mode-txt nil)
-(defvar-local cml-evil-mode-str nil)
-(defvar-local cml-evil-mode-fg nil)
-(defvar-local cml-evil-mode-bg nil)
-(defvar-local cml-right-txt "")
+(let ((default-directory user-emacs-directory))
+  (require 'cml-faces (expand-file-name "cml-faces.el"))
+)
 
 (defvar cml-normal-name-color nil)
 (defvar cml-modified-name-color "#de4f32")
@@ -50,32 +45,26 @@
 (defvar cml-replace-mode-fg "#000000")
 (defvar cml-emacs-mode-fg "#ffffff")
 
-(defvar cml-selwin nil)
+(defvar-local cml-major-mode nil)
+(defvar-local cml-major-mode-txt nil)
+(defvar-local cml-evil-mode-str "NORMAL")
+(defvar-local cml-evil-mode-fg cml-normal-mode-fg)
+(defvar-local cml-evil-mode-bg cml-normal-mode-bg)
+(defvar-local cml-evil-mode-active-propertized nil)
+(defvar-local cml-evil-mode-inactive-propertized nil)
+(defvar-local cml-right-txt "")
+
 (defvar-local cml-mode-icon "")
 
-(defun cml-set-selwin (win)
-	(when (not (minibuffer-window-active-p (frame-selected-window)))
-	  (setq cml-selwin (selected-window)))
-	(force-mode-line-update)
-	)
-
-(add-function :before pre-redisplay-function #'cml-set-selwin)
-
-(defun cml-is-selwin-active ()
-  "Check if the selected window is active."
-  (eq cml-selwin (get-buffer-window))
+(defun cml-is-window-selected ()
+  (and (mode-line-window-selected-p) (eq (frame-focus-state) t))
   )
 
-(add-hook 'window-configuration-change-hook #'cml-is-selwin-active)
-
-(add-function :before after-focus-change-function #'cml-is-selwin-active)
-
-(defun cml-propertize (vim-mode-name prefix primary secondary right)
+(defun cml-propertize (propertized-vim-mode prefix primary secondary right)
   (let* (
          (space-up       +0.25)
          (space-down     -0.25)
          (buf-name (buffer-name))
-         (vim_mode (cml-propertize-evil-mode vim-mode-name))
          (pleft (concat
                  (propertize " " 'display `(raise ,space-up) 'face 'cml-modeline-default)
                  (propertize prefix 'face 'cml-modeline-default)
@@ -84,14 +73,23 @@
                  (propertize secondary 'face 'cml-modeline-secondary)
                  (propertize " " 'display `(raise ,space-down) 'face 'cml-modeline-default)
                  ))
-         (pright (propertize (concat right " ") 'face 'cml-modeline-secondary))
+         (right-len (string-pixel-width (format-mode-line right)))
+         (padright (propertize " "
+                               'face 'cml-modeline-secondary
+                               'display
+                               `(space :align-to (- right (,right-len)))
+                               ))
+         (txtright (propertize right
+                               'face 'cml-modeline-secondary))
          )
          
     (concat 
-     vim_mode
+     propertized-vim-mode
      pleft
-     (cml-padding vim_mode pleft pright)
-     pright
+     ;;(cml-padding propertized-vim-mode pleft pright)
+     ;; 'mode-line-format-right-align
+     padright
+     txtright
      )
     )
   )
@@ -105,14 +103,14 @@
     (2 "CR"))
   )
 
-(defun cml-bg-color (active &optional inactive)
-  (if (cml-is-selwin-active)
+(defun cml-bg-color (active &optional inactive autoselect selection)
+  (if (if autoselect (cml-is-window-selected) selection)
       (if active active (face-attribute 'mode-line ':background nil 'default))
       (if inactive inactive (face-attribute 'mode-line-inactive ':background nil 'default)))
   )
 
-(defun cml-fg-color (active &optional inactive)
-  (if (cml-is-selwin-active)
+(defun cml-fg-color (active &optional inactive autoselect selection)
+  (if (if autoselect (cml-is-window-selected) selection)
       (if active active (face-attribute 'mode-line ':foreground nil 'default))
       (if inactive inactive (face-attribute 'mode-line-inactive ':foreground nil 'default)))
   )
@@ -216,20 +214,10 @@ PROPS is a plist, used by svg-lib to create the icon."
 (defvar cml-modif-icon-inactive nil)
 (defvar cml-ro-icon-inactive nil)
 
-(defvar after-theme-load-hook nil
-  "Hook run when loading a theme."
-  )
-
-
-(defadvice load-theme (after run-after-theme-load-hook activate)
-  "Run the `after-theme-load-hook'."
-  (run-hooks 'after-theme-load-hook)
-  )
-
 ;; We regenerate the icons each time we load a theme (colors might change).
 ;; This is better than using 'propertize' with ':eval' keys, the latter causing incredible amounts of lag.
 
-(defun cml-on-theme-change ()
+(defun cml-on-theme-change (&optional name)
   "Rebuilds all cml icons, mainly to update colors."
   (setq cml-modif-icon
         (cml-propertize-icon "content-save" "material"
@@ -274,14 +262,27 @@ PROPS is a plist, used by svg-lib to create the icon."
                              :scale 0.9
                              )
         )
-  )
 
-(add-hook 'after-theme-load-hook #'cml-on-theme-change)
+  (message "theme=%s, fg=%s, bg=%s" name cml-normal-mode-fg cml-normal-mode-bg)
+
+  (pcase evil-state
+    ('normal (cml-evil-normal))
+    ('visual (cml-evil-visual))
+    ('insert (cml-evil-insert))
+    ('replace (cml-evil-replace))
+    ('emacs (cml-evil-emacs))
+    )
+
+  (message "evil-fg=%s, evil-bg=%s" cml-evil-mode-fg cml-evil-mode-bg)
+  (force-mode-line-update)
+)
+
+(add-hook 'enable-theme-functions #'cml-on-theme-change)
 
 (defun cml-get-buf-icon ()
   (cond
-   (buffer-read-only (if (cml-is-selwin-active) cml-ro-icon cml-ro-icon-inactive))
-   ((buffer-modified-p) (if (cml-is-selwin-active) cml-modif-icon cml-modif-icon-inactive))
+   (buffer-read-only (if (cml-is-window-selected) cml-ro-icon cml-ro-icon-inactive))
+   ((buffer-modified-p) (if (cml-is-window-selected) cml-modif-icon cml-modif-icon-inactive))
    (t "")
   )
 )
@@ -290,9 +291,12 @@ PROPS is a plist, used by svg-lib to create the icon."
   (setq cml-evil-mode-str mode)
   (setq cml-evil-mode-fg fg)
   (setq cml-evil-mode-bg color)
+
+  (setq-local cml-evil-mode-active-propertized (cml-propertize-evil-mode mode nil))
+  (setq-local cml-evil-mode-inactive-propertized (cml-propertize-evil-mode mode t))
   )
 
-(defun cml-propertize-evil-mode (evil-mode-name)
+(defun cml-propertize-evil-mode (evil-mode-name &optional inactive)
   (cond
    ((string-empty-p evil-mode-name) "")
    ((string= (string-trim evil-mode-name) "--") (propertize
@@ -303,8 +307,8 @@ PROPS is a plist, used by svg-lib to create the icon."
        (concat " " evil-mode-name " ")
        'face
        `(:inherit cml-modeline-primary
-                  :background ,(cml-bg-color cml-evil-mode-bg)
-	              :foreground ,(cml-fg-color cml-evil-mode-fg)
+                  :background ,(cml-bg-color cml-evil-mode-bg nil (not inactive))
+	              :foreground ,(cml-fg-color cml-evil-mode-fg nil (not inactive))
                   )
        ))
    )
@@ -344,11 +348,11 @@ PROPS is a plist, used by svg-lib to create the icon."
 
 (defun cml-default ()
   (cml-propertize
-   cml-evil-mode-str
+   (if (cml-is-window-selected) cml-evil-mode-active-propertized cml-evil-mode-inactive-propertized)
    (cml-get-buf-icon)
    (buffer-name)
    (concat " [" cml-major-mode-txt "] " )
-   (concat (cml-buffer-position) " - " (cml-char-format) " " (cml-eol-format))
+   (concat " %l:%c %o - " (cml-char-format) " " (cml-eol-format))
    )
   ;; The modeline renderer may parse the string again to replace %-constructs. Because the `(format-mode-line "%o")` expression
   ;; Produces a % at the end of the string, the renderer tries to replace an invalid %-construct and eats characters.
